@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  clerkId       String    @unique
+  email         String    @unique
+  name          String?
+  avatar        String?
+  role          Role      @default(MEMBER)
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  lastActiveAt  DateTime?
+  orgId         String?
+  organization  Organization? @relation(fields: [orgId], references: [id])
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  plan      Plan     @default(FREE)
+  ownerId   String
+  users     User[]
+  metrics   Metric[]
+  apiKeys   ApiKey[]
+  createdAt DateTime @default(now())
+}
+
+model Metric {
+  id        String   @id @default(cuid())
+  orgId     String
+  date      DateTime
+  dau       Int      @default(0)
+  revenue   Float    @default(0)
+  signups   Int      @default(0)
+  churn     Float    @default(0)
+  org       Organization @relation(fields: [orgId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model ApiKey {
+  id          String   @id @default(cuid())
+  name        String
+  key         String   @unique
+  orgId       String
+  org         Organization @relation(fields: [orgId], references: [id])
+  lastUsedAt  DateTime?
+  createdAt   DateTime @default(now())
+  isActive    Boolean  @default(true)
+}
+
+enum Role {
+  ADMIN
+  MEMBER
+  VIEWER
+}
+
+enum Plan {
+  FREE
+  PRO
+  ENTERPRISE
+}
